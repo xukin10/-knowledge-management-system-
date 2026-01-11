@@ -1,0 +1,17 @@
+# Java
+/backend-java/target/
+/backend-java/.mvn/
+**/target/
+
+# Python
+/backend-python/__pycache__/
+/backend-python/.venv
+
+# Node
+/frontend/node_modules/
+frontend/build/
+
+# General
+.DS_Store
+.env
+data/

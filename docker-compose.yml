@@ -1,0 +1,64 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: knowledge
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: example
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  java-backend:
+    build:
+      context: ./backend-java
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/knowledge
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: example
+      UPLOAD_ROOT: /data/uploads
+      REDIS_HOST: redis
+      WORKER_CALLBACK_HOST: http://worker:8001
+    volumes:
+      - ./data:/data
+    ports:
+      - "8080:8080"
+
+  worker:
+    build:
+      context: ./backend-python
+    depends_on:
+      - redis
+      - java-backend
+    environment:
+      REDIS_HOST: redis
+      UPLOAD_ROOT: /data/uploads
+      FAISS_ROOT: /data/faiss
+      JAVA_CALLBACK: http://java-backend:8080
+    volumes:
+      - ./data:/data
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      REACT_APP_API_BASE: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - java-backend
+
+volumes:
+  pgdata:
