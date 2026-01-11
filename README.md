@@ -33,4 +33,4 @@
 - 添加费用与配额控制（计费模块）
 - 将 Python worker 的 index 持久化并做定期 snapshot
 
-若需我把项目直接初始化到你的 GitHub（创建仓库、推送 scaffold、添加 issues），把仓库名和是否要 private/public 告诉我，我来把 issue 列表写好并生成 PR 内容.
+
